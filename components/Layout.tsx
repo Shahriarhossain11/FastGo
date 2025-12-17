@@ -24,7 +24,18 @@ interface LayoutProps {
 
 const Layout: React.FC<LayoutProps> = ({ children, currentView, setView }) => {
   const [isSidebarOpen, setIsSidebarOpen] = React.useState(true);
-  const APP_MODE: AppMode = (process.env.VITE_APP_MODE as AppMode) || 'FULL_SYSTEM';
+  
+  // Safe env check
+  const getAppMode = (): AppMode => {
+    try {
+      if (typeof process !== 'undefined' && process.env && process.env.VITE_APP_MODE) {
+        return process.env.VITE_APP_MODE as AppMode;
+      }
+    } catch (e) {}
+    return 'FULL_SYSTEM';
+  };
+  
+  const APP_MODE = getAppMode();
 
   const allItems = [
     { id: 'dashboard' as View, label: 'Overview', icon: LayoutDashboard },
@@ -39,14 +50,12 @@ const Layout: React.FC<LayoutProps> = ({ children, currentView, setView }) => {
     { id: 'ai-consultant' as View, label: 'AI Strategy', icon: Sparkles },
   ];
 
-  // In ADMIN mode, we hide the mobile simulation views to keep it professional
   const navItems = APP_MODE === 'ADMIN' 
     ? allItems.filter(item => item.id !== 'customer-app' && item.id !== 'rider-app')
     : allItems;
 
   return (
     <div className="flex h-screen bg-slate-50">
-      {/* Sidebar */}
       <aside className={`${isSidebarOpen ? 'w-64' : 'w-20'} bg-slate-900 text-white transition-all duration-300 flex flex-col z-20`}>
         <div className="p-6 flex items-center gap-3 border-b border-slate-800">
           <div className="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center font-bold text-xl shrink-0">F</div>
@@ -79,11 +88,10 @@ const Layout: React.FC<LayoutProps> = ({ children, currentView, setView }) => {
         </button>
       </aside>
 
-      {/* Main Content */}
       <main className="flex-1 overflow-auto flex flex-col">
         <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-8 sticky top-0 z-10 shrink-0">
           <h1 className="text-xl font-semibold text-slate-800">
-            {navItems.find(n => n.id === currentView)?.label || 'FastGo'}
+            {allItems.find(n => n.id === currentView)?.label || 'FastGo'}
           </h1>
           <div className="flex items-center gap-4">
             <div className="flex flex-col items-end">

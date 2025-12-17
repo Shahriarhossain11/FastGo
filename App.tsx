@@ -14,9 +14,19 @@ import RiderApp from './components/RiderApp';
 import { View, AppMode } from './types';
 
 const App: React.FC = () => {
-  // We can set this mode via process.env.VITE_APP_MODE in Vercel
-  // Defaulting to FULL_SYSTEM for local development
-  const APP_MODE: AppMode = (process.env.VITE_APP_MODE as AppMode) || 'FULL_SYSTEM';
+  // Safe access to environment variables to prevent "process is not defined" error
+  const getAppMode = (): AppMode => {
+    try {
+      if (typeof process !== 'undefined' && process.env && process.env.VITE_APP_MODE) {
+        return process.env.VITE_APP_MODE as AppMode;
+      }
+    } catch (e) {
+      console.warn("Process.env not accessible, defaulting to FULL_SYSTEM");
+    }
+    return 'FULL_SYSTEM';
+  };
+
+  const APP_MODE = getAppMode();
   
   const [currentView, setCurrentView] = React.useState<View>(
     APP_MODE === 'CUSTOMER' ? 'customer-app' : 
