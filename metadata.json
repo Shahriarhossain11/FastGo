@@ -1,0 +1,7 @@
+{
+  "name": "FastGo Operations Hub",
+  "description": "A comprehensive management dashboard for the FastGo delivery startup, featuring real-time monitoring, business roadmap tracking, and an AI consultant for technical architecture.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
